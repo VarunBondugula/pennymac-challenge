@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Top Stock Mover — Watchlist</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script defer src="config.js"></script>
+  <script defer src="app.js"></script>
+</head>
+
+<body>
+  <main class="container">
+    <header class="header">
+      <div>
+        <h1>Top Mover (Daily)</h1>
+        <p class="subtitle">Tracks the single biggest absolute % mover in the watchlist each day.</p>
+      </div>
+      <div class="meta">
+        <div id="status" class="status">Loading…</div>
+        <div id="updated" class="updated"></div>
+      </div>
+    </header>
+
+    <section class="summary-grid">
+      <div class="summary-card">
+        <div class="summary-label">Latest Winner</div>
+        <div id="latestTicker" class="summary-value">—</div>
+      </div>
+      <div class="summary-card">
+        <div class="summary-label">Move</div>
+        <div id="latestMove" class="summary-value">—</div>
+      </div>
+      <div class="summary-card">
+        <div class="summary-label">Run Health</div>
+        <div id="runHealth" class="summary-value">—</div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-title">7-Day % Change Chart</div>
+      <div id="chart" class="chart"></div>
+    </section>
+
+    <section class="card">
+      <div class="card-title">Last 7 Days</div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Ticker</th>
+              <th>% Change</th>
+              <th>Close</th>
+              <th>Notes</th>
+            </tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <span>Serverless pipeline: EventBridge → Lambda → DynamoDB → API Gateway → S3 SPA</span>
+    </footer>
+  </main>
+</body>
+
+</html>

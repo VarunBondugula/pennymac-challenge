@@ -1,0 +1,16 @@
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.venv/
+venv/
+.env
+.env.*
+.pytest_cache/
+
+cdk.out/
+cdk.context.json
+
+.DS_Store
+.vscode/
+.idea/

@@ -1,0 +1,66 @@
+name: deploy
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    env:
+      AWS_REGION: us-east-1
+      STOCK_API_SECRET_NAME: pennymac/stocks/massive_api_key
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install CDK CLI
+        run: npm install -g aws-cdk
+
+      - name: Install Python dependencies
+        run: pip install -r requirements.txt
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Bootstrap CDK
+        run: |
+          ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)
+          cdk bootstrap aws://$ACCOUNT_ID/$AWS_REGION
+
+      - name: Create or update Secrets Manager secret
+        run: |
+          if aws secretsmanager describe-secret --secret-id "$STOCK_API_SECRET_NAME" >/dev/null 2>&1; then
+            aws secretsmanager put-secret-value \
+              --secret-id "$STOCK_API_SECRET_NAME" \
+              --secret-string "${{ secrets.MASSIVE_API_KEY }}"
+          else
+            aws secretsmanager create-secret \
+              --name "$STOCK_API_SECRET_NAME" \
+              --secret-string "${{ secrets.MASSIVE_API_KEY }}"
+          fi
+
+      - name: Deploy
+        run: cdk deploy --require-approval never
+
+        
